@@ -1251,6 +1251,50 @@ fn test_install_targets_subparsers_stay_inline_when_they_fit() {
 }
 
 #[test]
+fn test_install_runtime_dependency_set_sections() {
+    let src = r#"install(
+    RUNTIME_DEPENDENCY_SET Halide_GPUTests_deps
+    PRE_EXCLUDE_REGEXES
+        ".*libcuda\\.so.*"
+        ".*libnvidia-.*"
+        ".*libOpenCL\\.so.*"
+    POST_INCLUDE_REGEXES
+        ".*libHalide\\.so.*"
+        ".*libcudart\\.so.*"
+    POST_EXCLUDE_REGEXES
+        "^/lib/.*"
+        "^/usr/lib/.*"
+    DIRECTORIES ${_search_dirs}
+    LIBRARY DESTINATION lib COMPONENT Halide_GPUTests EXCLUDE_FROM_ALL
+)
+"#;
+    let expected = r#"install(
+    RUNTIME_DEPENDENCY_SET Halide_GPUTests_deps
+    PRE_EXCLUDE_REGEXES
+        ".*libcuda\\.so.*"
+        ".*libnvidia-.*"
+        ".*libOpenCL\\.so.*"
+    POST_INCLUDE_REGEXES ".*libHalide\\.so.*" ".*libcudart\\.so.*"
+    POST_EXCLUDE_REGEXES "^/lib/.*" "^/usr/lib/.*"
+    DIRECTORIES ${_search_dirs}
+    LIBRARY DESTINATION lib COMPONENT Halide_GPUTests EXCLUDE_FROM_ALL
+)
+"#;
+    let out = format(src, default_config());
+    assert_eq!(out, expected);
+    assert_eq!(format(&out, default_config()), out);
+}
+
+#[test]
+fn test_install_runtime_dependency_set_all_sections() {
+    let src = "install(RUNTIME_DEPENDENCY_SET deps FRAMEWORK DESTINATION fw RUNTIME DESTINATION bin PRE_INCLUDE_REGEXES include PRE_EXCLUDE_REGEXES exclude POST_INCLUDE_REGEXES postinclude POST_EXCLUDE_REGEXES postexclude POST_INCLUDE_FILES include.so POST_EXCLUDE_FILES exclude.so DIRECTORIES dir1 dir2 LIBRARY COMPONENT runtime)\n";
+    let expected = "install(\n    RUNTIME_DEPENDENCY_SET deps\n    FRAMEWORK DESTINATION fw\n    RUNTIME DESTINATION bin\n    PRE_INCLUDE_REGEXES include\n    PRE_EXCLUDE_REGEXES exclude\n    POST_INCLUDE_REGEXES postinclude\n    POST_EXCLUDE_REGEXES postexclude\n    POST_INCLUDE_FILES include.so\n    POST_EXCLUDE_FILES exclude.so\n    DIRECTORIES dir1 dir2\n    LIBRARY COMPONENT runtime\n)\n";
+    let out = format(src, default_config());
+    assert_eq!(out, expected);
+    assert_eq!(format(&out, default_config()), out);
+}
+
+#[test]
 fn test_subparser_trailing_comment_no_inline() {
     let config = config_with_width(120);
     let src = "install(\n    TARGETS Halide\n    LIBRARY\n        COMPONENT Halide_Runtime # comment\n        NAMELINK_COMPONENT Halide_Development\n)\n";

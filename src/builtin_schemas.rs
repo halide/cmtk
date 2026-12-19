@@ -556,6 +556,31 @@ pub fn builtin_schemas() -> SchemaRegistry {
             .into_iter()
             .collect(),
             subparsers: install_targets_subparsers(),
+            modes: [(
+                "RUNTIME_DEPENDENCY_SET".into(),
+                FunctionSchema {
+                    positional: Some(PositionalSpec { min: 1, max: 1 }),
+                    multi_value_keywords: vec![
+                        "PRE_INCLUDE_REGEXES".into(),
+                        "PRE_EXCLUDE_REGEXES".into(),
+                        "POST_INCLUDE_REGEXES".into(),
+                        "POST_EXCLUDE_REGEXES".into(),
+                        "POST_INCLUDE_FILES".into(),
+                        "POST_EXCLUDE_FILES".into(),
+                        "DIRECTORIES".into(),
+                    ],
+                    subparsers: [
+                        ("FRAMEWORK".into(), install_target_kind_schema(false)),
+                        ("LIBRARY".into(), install_target_kind_schema(true)),
+                        ("RUNTIME".into(), install_target_kind_schema(false)),
+                    ]
+                    .into_iter()
+                    .collect(),
+                    ..Default::default()
+                },
+            )]
+            .into_iter()
+            .collect(),
             ..Default::default()
         },
     );
